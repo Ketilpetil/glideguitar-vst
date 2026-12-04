@@ -177,9 +177,6 @@ GlideGuitarEditor::GlideGuitarEditor (GlideGuitarVstAudioProcessor& p)
     for (auto& b : blocks)
         addAndMakeVisible (b);
 
-    orderStrip.proc = &proc;
-    addAndMakeVisible (orderStrip);
-
     setSize (1000, 660); // til slutt — ellers fyrer resized() før kontrollene finnes
     startTimerHz (12);
 }
@@ -296,7 +293,7 @@ void GlideGuitarEditor::paint (juce::Graphics& g)
     g.setColour (cLine.withAlpha (0.5f));
     auto r = getLocalBounds().reduced (8);
     r.removeFromTop (64); // header
-    r.removeFromBottom (56); // order-strip
+    // (rekkefølge-stripen er fjernet — panelene viser rekkefølgen)
     for (int i = 0; i < GlideGuitar::NumBlocks; ++i)
     {
         auto b = blocks[(size_t) i].getBounds();
@@ -306,7 +303,7 @@ void GlideGuitarEditor::paint (juce::Graphics& g)
 
 void GlideGuitarEditor::resized()
 {
-    if (orderStrip.proc == nullptr || blocks[0].getNumChildComponents() == 0)
+    if (blocks[0].getNumChildComponents() == 0)
         return; // kalles fra setSize() i konstruktøren før kontrollene er bygget
     bgImage = makePsychedelicBackground (getWidth(), getHeight());
     auto r = getLocalBounds().reduced (8);
@@ -321,9 +318,7 @@ void GlideGuitarEditor::resized()
     auto c3 = global.removeFromLeft (gw); dryWetL.setBounds (c3.removeFromTop (12)); dryWet.setBounds (c3.reduced (2, 0));
     auto c4 = global.removeFromLeft (gw); limiterBtn.setBounds (c4.reduced (gw * 0.25f, 12));
 
-    this->orderStrip.setBounds (r.removeFromBottom (52));
-
-    layoutBlocks (r);
+    layoutBlocks (r); // hele resten går til blokk-panelene (rekkefølge-stripen er fjernet)
 }
 
 //==============================================================================
@@ -349,7 +344,6 @@ void GlideGuitarEditor::timerCallback()
     const int cur = proc.getCurrentProgram();
     if (presetBox.getSelectedId() != cur + 1)
         presetBox.setSelectedId (cur + 1, juce::dontSendNotification);
-    orderStrip.repaint(); // rekkefølge-kjeden kan ha endret seg
     repaint();
 }
 
@@ -372,53 +366,9 @@ void GlideGuitarEditor::moveBlock (int block, int dir)
     // hele modulen flyttes — paneler med faderne følger rekkefølgen
     auto area = getLocalBounds().reduced (8);
     area.removeFromTop (64 + 52);
-    area.removeFromBottom (52);
     layoutBlocks (area);
-    orderStrip.repaint();
     repaint();
 }
 
 //==============================================================================
-void GlideGuitarEditor::OrderStrip::paint (juce::Graphics& g)
-{
-    static const char* names[] = { "FUZZ", "BIGMUFF", "GLIDE", "REV-REV", "TREM", "VIBRATO", "WIDTH" };
-    auto r = getLocalBounds().toFloat().reduced (4.0f);
-    g.setColour (cTextDim);
-    g.setFont (juce::Font (juce::FontOptions (8.0f)));
-    auto labelR = r.removeFromLeft (92.0f);
-    g.drawText ("REKKEFØLGE", labelR, juce::Justification::centredLeft);
-
-    if (proc == nullptr)
-        return;
-    // les rekkefølgen fra parametrene
-    std::array<int, (size_t) GlideGuitar::NumBlocks> ord;
-    for (int i = 0; i < GlideGuitar::NumBlocks; ++i)
-        ord[(size_t) i] = (int) proc->param ("order_" + juce::String (i));
-
-    const float chipW = juce::jmin (110.0f, (r.getWidth() - 6.0f * 16.0f) / 7.0f);
-    float x = r.getX();
-    const float cy = r.getCentreY();
-    for (int i = 0; i < GlideGuitar::NumBlocks; ++i)
-    {
-        const int b = ord[(size_t) i];
-        juce::Rectangle<float> chip (x, cy - 13.0f, chipW, 26.0f);
-        const bool on = proc->paramBool (juce::String (b == 0 ? "fuzz" : b == 1 ? "muff" : b == 2 ? "glide" : b == 3 ? "revrev" : b == 4 ? "trem" : b == 5 ? "vibr" : "width") + "_on");
-        g.setColour (on ? cLovelessRed.withAlpha (0.85f) : cPanelAlt);
-        g.fillRoundedRectangle (chip, 6.0f);
-        g.setColour (on ? cLovelessPink : cLine);
-        g.drawRoundedRectangle (chip, 6.0f, 1.0f);
-        g.setColour (on ? cCream : cTextDim);
-        g.setFont (juce::Font (juce::FontOptions (10.0f).withStyle ("Bold")));
-        g.drawText (names[b], chip, juce::Justification::centred);
-        x += chipW;
-        if (i < GlideGuitar::NumBlocks - 1)
-        {
-            g.setColour (cAmberHot);
-            g.setFont (juce::Font (juce::FontOptions (12.0f)));
-            g.drawText ("→", juce::Rectangle<float> (x, cy - 10.0f, 16.0f, 20.0f), juce::Justification::centred);
-            x += 16.0f;
-        }
-    }
-}
-
 } // namespace tr

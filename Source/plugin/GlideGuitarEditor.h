@@ -56,13 +56,7 @@ private:
     };
     std::array<BlockPanel, (size_t) GlideGuitar::NumBlocks> blocks;
 
-    // rekkefølge: visuell kjede (chips) nederst + < > knapper i hver blokk
-    struct OrderStrip : juce::Component
-    {
-        GlideGuitarVstAudioProcessor* proc = nullptr;
-        void paint (juce::Graphics& g) override;
-    };
-    OrderStrip orderStrip;
+    // rekkefølge: < > knapper i hver blokk; panelene posisjoneres etter rekkefølge
     void moveBlock (int block, int dir); // dir = -1 / +1 i rekkefølgen
     void layoutBlocks (juce::Rectangle<int> area); // posisjoner panelene etter rekkefølge
 

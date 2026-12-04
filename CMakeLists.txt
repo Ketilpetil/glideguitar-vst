@@ -55,6 +55,7 @@ juce_add_plugin(GlideGuitarVST
 
 target_sources(GlideGuitarVST PRIVATE
     Source/plugin/GlideGuitarProcessor.cpp
+    Source/plugin/GlideGuitarEditor.cpp
     Source/core/GlideGuitar.cpp
     Source/core/Effects.cpp
 )

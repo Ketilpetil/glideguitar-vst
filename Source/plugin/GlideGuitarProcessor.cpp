@@ -1,4 +1,5 @@
 #include "GlideGuitarProcessor.h"
+#include "GlideGuitarEditor.h"
 
 namespace tr {
 
@@ -193,7 +194,7 @@ void GlideGuitarVstAudioProcessor::applyPresetToApvts (int index)
 //==============================================================================
 juce::AudioProcessorEditor* GlideGuitarVstAudioProcessor::createEditor()
 {
-    return new juce::GenericAudioProcessorEditor (*this);
+    return new GlideGuitarEditor (*this);
 }
 
 void GlideGuitarVstAudioProcessor::getStateInformation (juce::MemoryBlock& destData)

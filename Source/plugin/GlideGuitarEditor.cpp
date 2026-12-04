@@ -126,7 +126,6 @@ juce::Image GlideGuitarEditor::makePsychedelicBackground (int w, int h)
 GlideGuitarEditor::GlideGuitarEditor (GlideGuitarVstAudioProcessor& p)
     : juce::AudioProcessorEditor (&p), proc (p)
 {
-    setSize (1000, 660);
     setLookAndFeel (laf);
     bgImage = makePsychedelicBackground (getWidth(), getHeight());
 
@@ -196,6 +195,7 @@ GlideGuitarEditor::GlideGuitarEditor (GlideGuitarVstAudioProcessor& p)
             *proc.apvts, "order_" + juce::String (i), *s);
     }
 
+    setSize (1000, 660); // til slutt — ellers fyrer resized() før kontrollene finnes
     startTimerHz (12);
 }
 
@@ -315,6 +315,8 @@ void GlideGuitarEditor::paint (juce::Graphics& g)
 
 void GlideGuitarEditor::resized()
 {
+    if (orderSliders[0] == nullptr || blocks[0].getNumChildComponents() == 0)
+        return; // kalles fra setSize() i konstruktøren før kontrollene er bygget
     bgImage = makePsychedelicBackground (getWidth(), getHeight());
     auto r = getLocalBounds().reduced (8);
     auto header = r.removeFromTop (56);

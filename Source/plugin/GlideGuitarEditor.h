@@ -45,9 +45,8 @@ private:
 
     struct BlockPanel : juce::Component
     {
-        juce::Label name;
-        juce::ToggleButton bigOn { "ON" };   // stor knapp nederst — av/på + indikator
-        juce::ToggleButton parBtn { "PAR" }; // liten knapp oppe — parallell/serie
+        juce::ToggleButton nameBtn;          // viser navnet OG er ON-knapp (klikkbar)
+        juce::ToggleButton parBtn { "PAR" }; // liten knapp — parallell/serie
         juce::TextButton leftBtn { "<" }, rightBtn { ">" };
         std::vector<std::unique_ptr<juce::Slider>> sliders;
         std::vector<std::unique_ptr<juce::Label>> sliderLabels;

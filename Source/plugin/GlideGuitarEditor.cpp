@@ -199,16 +199,11 @@ void GlideGuitarEditor::buildBlockPanel (BlockPanel& bp, int block, const std::v
     static const char* names[] = { "FUZZ", "BIGMUFF", "GLIDE", "REV-REV", "TREM", "VIBRATO", "WIDTH" };
     static const char* ids[]   = { "fuzz", "muff", "glide", "revrev", "trem", "vibr", "width" };
 
-    bp.name.setText (names[block], juce::dontSendNotification);
-    bp.name.setColour (juce::Label::textColourId, cAmberHot);
-    bp.name.setFont (juce::Font (juce::FontOptions (11.0f).withStyle ("Bold")));
-    bp.name.setJustificationType (juce::Justification::centred);
-    bp.addAndMakeVisible (bp.name);
-
-    bp.bigOn.setLookAndFeel (laf);
-    bp.bigOn.setClickingTogglesState (true);
-    bp.addAndMakeVisible (bp.bigOn);
-    bp.onA = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (*proc.apvts, juce::String (ids[block]) + "_on", bp.bigOn);
+    bp.nameBtn.setButtonText (names[block]);
+    bp.nameBtn.setLookAndFeel (laf);
+    bp.nameBtn.setClickingTogglesState (true);
+    bp.addAndMakeVisible (bp.nameBtn);
+    bp.onA = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (*proc.apvts, juce::String (ids[block]) + "_on", bp.nameBtn);
 
     bp.parBtn.setButtonText ("PAR");
     bp.parBtn.setLookAndFeel (laf);
@@ -258,13 +253,12 @@ void GlideGuitarEditor::buildBlockPanel (BlockPanel& bp, int block, const std::v
 void GlideGuitarEditor::BlockPanel::layout (int y, int h)
 {
     auto r = juce::Rectangle<int> (0, y, getWidth(), h);
-    name.setBounds (r.removeFromTop (18));
+    nameBtn.setBounds (r.removeFromTop (24)); // navnet = stor ON-knapp øverst
     auto parRow = r.removeFromTop (20);
-    parBtn.setBounds (parRow.reduced (8, 2)); // PAR oppe
+    parBtn.setBounds (parRow.reduced (8, 2)); // PAR
     auto nav = r.removeFromTop (18); // < > for rekkefølge
     leftBtn.setBounds (nav.removeFromLeft (nav.getWidth() / 2).reduced (1));
     rightBtn.setBounds (nav.reduced (1));
-    bigOn.setBounds (r.removeFromBottom (30).reduced (2)); // stor ON nederst
     // wet/out side om side, deretter paramustre
     const int n = (int) sliders.size();
     const int colW = r.getWidth() / juce::jmax (1, n);

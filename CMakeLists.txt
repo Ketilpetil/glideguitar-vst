@@ -76,6 +76,11 @@ target_link_libraries(GlideGuitarVST PRIVATE
     juce::juce_recommended_config_flags
 )
 
+if(MSVC)
+    # MSVC definerer ikke M_PI uten denne
+    target_compile_definitions(GlideGuitarVST PRIVATE _USE_MATH_DEFINES)
+endif()
+
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     target_compile_options(GlideGuitarVST PRIVATE -Wall -Wextra)
 endif()

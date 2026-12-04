@@ -59,7 +59,7 @@ jobs:
               ;;
             Windows)
               cp -R "$ARTEFACTS/VST3/GlideGuitar.vst3" dist/
-              (cd dist && zip -r "GlideGuitar-${VER}-windows.zip" GlideGuitar.vst3)
+              pwsh -NoProfile -Command "Compress-Archive -Path dist/GlideGuitar.vst3 -DestinationPath \"dist/GlideGuitar-${VER}-windows.zip\""
               ;;
             Linux)
               cp -R "$ARTEFACTS/VST3/GlideGuitar.vst3" dist/

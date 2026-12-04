@@ -131,13 +131,14 @@ juce::Image GlideGuitarEditor::makePsychedelicBackground (int w, int h)
         g.fillAll();
 
         juce::Random rng (1988); // fast seed — samme «cover» hver gang
-        const juce::Colour blobs[] = { cLovelessPink, cLovelessRed, cCream, cAmber, juce::Colour (0xff7a1fa2), cLovelessPink };
-        for (int i = 0; i < 26; ++i)
+        const juce::Colour blobs[] = { cLovelessPink, cLovelessRed, cCream, cAmber,
+                                       juce::Colour (0xff7a1fa2), cLovelessPink, juce::Colour (0xffff2e88) };
+        for (int i = 0; i < 44; ++i)
         {
             const float cx = rng.nextFloat() * small.getWidth();
             const float cy = rng.nextFloat() * small.getHeight();
-            const float r = 18.0f + rng.nextFloat() * 70.0f;
-            const juce::Colour c = blobs[(size_t) rng.nextInt (6)].withAlpha (0.16f + rng.nextFloat() * 0.22f);
+            const float r = 14.0f + rng.nextFloat() * 80.0f;
+            const juce::Colour c = blobs[(size_t) rng.nextInt (7)].withAlpha (0.20f + rng.nextFloat() * 0.30f);
             juce::ColourGradient rg (c, cx, cy, juce::Colour::fromRGBA (0, 0, 0, 0), cx + r, cy, true);
             g.setGradientFill (rg);
             g.fillEllipse (cx - r, cy - r, r * 2.0f, r * 2.0f);
@@ -297,8 +298,10 @@ void GlideGuitarEditor::BlockPanel::layout (int y, int h)
         const int cx = (i % cols) * cellW, cy = (i / cols) * cellH;
         auto cell = juce::Rectangle<int> (cx, cy, cellW, cellH);
         sliderLabels[(size_t) i]->setBounds (cell.removeFromBottom (11));
+        // knob øverst i cellen, rett over etiketten — ikke sentrert i hele raden
         const int side = juce::jmin (cell.getWidth(), cell.getHeight()) - 2;
-        sliders[(size_t) i]->setBounds (cell.withSizeKeepingCentre (side, side));
+        sliders[(size_t) i]->setBounds (juce::Rectangle<int> (cell.getX() + (cell.getWidth() - side) / 2,
+                                                              cell.getY(), side, side));
     }
 }
 
@@ -308,7 +311,7 @@ void GlideGuitarEditor::paint (juce::Graphics& g)
     g.drawImage (bgImage, getLocalBounds().toFloat());
 
     // mørkt, gjennomsiktig lag for lesbarhet (Transformator-panel-følelse)
-    g.setColour (cBgDeep.withAlpha (0.62f));
+    g.setColour (cBgDeep.withAlpha (0.52f)); // litt mer psykedelisk synlig
     g.fillRect (getLocalBounds());
 
     // drivende psykedelisk glød (myk rosa/krem, sakte bevegelse)
@@ -320,6 +323,11 @@ void GlideGuitarEditor::paint (juce::Graphics& g)
     juce::ColourGradient g2 (cCream.withAlpha (0.10f), w * (0.3f + 0.25f * std::cos (glowPhase * 0.4f)), h * 0.8f,
                              juce::Colour::fromRGBA (0, 0, 0, 0), w * 0.6f, h * 0.7f, true);
     g.setGradientFill (g2);
+    g.fillAll();
+    // tredje, kraftigere magenta-glød som driver motsatt vei
+    juce::ColourGradient g3 (juce::Colour (0xffff2e88).withAlpha (0.12f), w * (0.7f - 0.2f * std::sin (glowPhase * 0.6f)), h * 0.15f,
+                             juce::Colour::fromRGBA (0, 0, 0, 0), w * (0.4f + 0.2f * std::sin (glowPhase * 0.45f)), h * 0.55f, true);
+    g.setGradientFill (g3);
     g.fillAll();
 
     // tittel-teksten tegnes kun av title-Labelen (ikke tegn den dobbelt her)

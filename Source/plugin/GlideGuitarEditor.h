@@ -47,6 +47,7 @@ private:
     {
         juce::Label name;
         juce::ToggleButton onBtn { "ON" }, parBtn { "PAR" };
+        juce::TextButton leftBtn { "<" }, rightBtn { ">" };
         std::vector<std::unique_ptr<juce::Slider>> sliders;
         std::vector<std::unique_ptr<juce::Label>> sliderLabels;
         std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> sliderA;
@@ -55,10 +56,14 @@ private:
     };
     std::array<BlockPanel, (size_t) GlideGuitar::NumBlocks> blocks;
 
-    // rekkefølge (order_0..6)
-    juce::Label orderLabel { {}, "REKKEFØLGE" };
-    std::array<std::unique_ptr<juce::Slider>, (size_t) GlideGuitar::NumBlocks> orderSliders;
-    std::array<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>, (size_t) GlideGuitar::NumBlocks> orderA;
+    // rekkefølge: visuell kjede (chips) nederst + < > knapper i hver blokk
+    struct OrderStrip : juce::Component
+    {
+        GlideGuitarVstAudioProcessor* proc = nullptr;
+        void paint (juce::Graphics& g) override;
+    };
+    OrderStrip orderStrip;
+    void moveBlock (int block, int dir); // dir = -1 / +1 i rekkefølgen
 
     void buildBlockPanel (BlockPanel& bp, int block, const std::vector<std::pair<const char*, const char*>>& params);
 

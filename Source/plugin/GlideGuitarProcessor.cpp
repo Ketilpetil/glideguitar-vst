@@ -101,6 +101,7 @@ GlideGuitarVstAudioProcessor::GlideGuitarVstAudioProcessor()
                             .withOutput ("Out", juce::AudioChannelSet::stereo(), true)),
       apvts (std::make_unique<juce::AudioProcessorValueTreeState> (*this, nullptr, "PARAMS", makeLayout()))
 {
+    applyPresetToApvts (0); // "Glide Guitar" — ellers er alle blokker AV ved første åpning
 }
 
 GlideGuitarVstAudioProcessor::~GlideGuitarVstAudioProcessor() = default;

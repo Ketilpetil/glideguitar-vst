@@ -64,7 +64,7 @@ struct GlideGuitarLaf : juce::LookAndFeel_V4
         g.setColour (on ? cLovelessPink : cLine);
         g.drawRoundedRectangle (r, 4.0f, 1.0f);
         g.setColour (on ? cCream : (hover ? cText : cTextDim));
-        g.setFont (juce::Font (juce::FontOptions (10.0f).withStyle ("Bold")));
+        g.setFont (juce::Font (juce::FontOptions (juce::jmin (14.0f, r.getHeight() * 0.38f)).withStyle ("Bold")));
         g.drawText (b.getButtonText(), r, juce::Justification::centred);
     }
 
@@ -205,9 +205,10 @@ void GlideGuitarEditor::buildBlockPanel (BlockPanel& bp, int block, const std::v
     bp.name.setJustificationType (juce::Justification::centred);
     bp.addAndMakeVisible (bp.name);
 
-    bp.onBtn.setLookAndFeel (laf);
-    bp.addAndMakeVisible (bp.onBtn);
-    bp.onA = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (*proc.apvts, juce::String (ids[block]) + "_on", bp.onBtn);
+    bp.bigOn.setLookAndFeel (laf);
+    bp.bigOn.setClickingTogglesState (true);
+    bp.addAndMakeVisible (bp.bigOn);
+    bp.onA = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (*proc.apvts, juce::String (ids[block]) + "_on", bp.bigOn);
 
     bp.parBtn.setButtonText ("PAR");
     bp.parBtn.setLookAndFeel (laf);
@@ -258,12 +259,12 @@ void GlideGuitarEditor::BlockPanel::layout (int y, int h)
 {
     auto r = juce::Rectangle<int> (0, y, getWidth(), h);
     name.setBounds (r.removeFromTop (18));
-    auto btnRow = r.removeFromTop (20);
-    onBtn.setBounds (btnRow.removeFromLeft (btnRow.getWidth() / 2).reduced (2));
-    parBtn.setBounds (btnRow.reduced (2));
+    auto parRow = r.removeFromTop (20);
+    parBtn.setBounds (parRow.reduced (8, 2)); // PAR oppe
     auto nav = r.removeFromTop (18); // < > for rekkefølge
     leftBtn.setBounds (nav.removeFromLeft (nav.getWidth() / 2).reduced (1));
     rightBtn.setBounds (nav.reduced (1));
+    bigOn.setBounds (r.removeFromBottom (30).reduced (2)); // stor ON nederst
     // wet/out side om side, deretter paramustre
     const int n = (int) sliders.size();
     const int colW = r.getWidth() / juce::jmax (1, n);

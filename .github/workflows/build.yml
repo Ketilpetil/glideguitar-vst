@@ -40,13 +40,15 @@ jobs:
         run: cmake -B build -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: cmake --build build --target GlideGuitarVST_All -j
+        run: cmake --build build --target GlideGuitarVST_All --config Release -j
 
       - name: Package
         shell: bash
         run: |
           mkdir -p dist
-          ARTEFACTS=build/GlideGuitarVST_artefacts/Release
+          # VS-generator (Windows) legger artefacts i Release/ etter --config Release,
+          # Makefile/Ninja i Release/ — finn uansett riktig mappe robust:
+          ARTEFACTS=$(dirname "$(find build/GlideGuitarVST_artefacts -type d -name VST3 | head -1)")
           VER="${{ github.ref_name }}"
           [ "$VER" = "" ] && VER="dev"
           case "$RUNNER_OS" in

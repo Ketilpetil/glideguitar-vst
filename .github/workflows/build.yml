@@ -63,8 +63,7 @@ jobs:
               ;;
             Linux)
               cp -R "$ARTEFACTS/VST3/GlideGuitar.vst3" dist/
-              cp -R "$ARTEFACTS/LV2/GlideGuitar.lv2" dist/ 2>/dev/null || true
-              (cd dist && zip -r "GlideGuitar-${VER}-linux.zip" GlideGuitar.vst3 GlideGuitar.lv2)
+              (cd dist && zip -r "GlideGuitar-${VER}-linux.zip" GlideGuitar.vst3)
               ;;
           esac
 

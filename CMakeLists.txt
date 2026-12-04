@@ -32,8 +32,6 @@ endif()
 set(PLUGIN_FORMATS VST3 Standalone)
 if(APPLE)
     list(APPEND PLUGIN_FORMATS AU)
-else()
-    list(APPEND PLUGIN_FORMATS LV2)
 endif()
 
 juce_add_plugin(GlideGuitarVST
@@ -44,7 +42,6 @@ juce_add_plugin(GlideGuitarVST
     COMPANY_NAME "Ketile"
     PLUGIN_MANUFACTURER_CODE "Ktle"
     FORMATS      ${PLUGIN_FORMATS}
-    LV2URI       "https://ketilepetil.github.io/glideguitar-vst"
     IS_SYNTH     FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE

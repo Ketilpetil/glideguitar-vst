@@ -328,10 +328,20 @@ void GlideGuitarEditor::resized()
 
     this->orderStrip.setBounds (r.removeFromBottom (52));
 
-    const int bw = r.getWidth() / GlideGuitar::NumBlocks;
+    layoutBlocks (r);
+}
+
+//==============================================================================
+void GlideGuitarEditor::layoutBlocks (juce::Rectangle<int> area)
+{
+    std::array<int, (size_t) GlideGuitar::NumBlocks> ord;
     for (int i = 0; i < GlideGuitar::NumBlocks; ++i)
+        ord[(size_t) i] = (int) proc.param ("order_" + juce::String (i));
+    const int bw = area.getWidth() / GlideGuitar::NumBlocks;
+    auto r = area;
+    for (int pos = 0; pos < GlideGuitar::NumBlocks; ++pos)
     {
-        auto& b = blocks[(size_t) i];
+        auto& b = blocks[(size_t) ord[(size_t) pos]]; // panel følger rekkefølgen
         b.setBounds (r.removeFromLeft (bw).reduced (3));
         b.layout (0, b.getHeight());
     }
@@ -364,7 +374,13 @@ void GlideGuitarEditor::moveBlock (int block, int dir)
     for (int i = 0; i < GlideGuitar::NumBlocks; ++i)
         if (auto* p = proc.apvts->getParameter ("order_" + juce::String (i)))
             p->setValueNotifyingHost (p->convertTo0to1 ((float) ord[(size_t) i]));
+    // hele modulen flyttes — paneler med faderne følger rekkefølgen
+    auto area = getLocalBounds().reduced (8);
+    area.removeFromTop (64 + 52);
+    area.removeFromBottom (52);
+    layoutBlocks (area);
     orderStrip.repaint();
+    repaint();
 }
 
 //==============================================================================

@@ -64,6 +64,7 @@ private:
     };
     OrderStrip orderStrip;
     void moveBlock (int block, int dir); // dir = -1 / +1 i rekkefølgen
+    void layoutBlocks (juce::Rectangle<int> area); // posisjoner panelene etter rekkefølge
 
     void buildBlockPanel (BlockPanel& bp, int block, const std::vector<std::pair<const char*, const char*>>& params);
 

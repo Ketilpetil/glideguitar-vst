@@ -55,6 +55,38 @@ struct GlideGuitarLaf : juce::LookAndFeel_V4
 
 
 
+    // Jazzmaster-aktig knob: kremhvit rund knott med mørk kant + indikatorstrek,
+    // amber bue viser verdi
+    void drawRotarySlider (juce::Graphics& g, int x, int y, int w, int h,
+                           float posProportional, float startAngle, float endAngle,
+                           juce::Slider& s) override
+    {
+        auto bounds = juce::Rectangle<int> (x, y, w, h).toFloat().reduced (2.0f);
+        const float radius = juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.5f;
+        auto centre = bounds.getCentre();
+        // verdi-bue
+        g.setColour (cLovelessPink.withAlpha (0.9f));
+        juce::Path arc;
+        arc.addCentredArc (centre.x, centre.y, radius, radius, 0.0f,
+                           startAngle, startAngle + (endAngle - startAngle) * posProportional, true);
+        g.strokePath (arc, juce::PathStrokeType (2.0f));
+        // knott
+        auto knob = juce::Rectangle<float> (radius * 2.0f, radius * 2.0f).withCentre (centre);
+        g.setColour (cPanelAlt);
+        g.fillEllipse (knob);
+        g.setColour (cCream);
+        g.fillEllipse (knob.reduced (radius * 0.22f));
+        g.setColour (cLine);
+        g.drawEllipse (knob, 1.0f);
+        // indikatorstrek
+        const float angle = startAngle + (endAngle - startAngle) * posProportional;
+        juce::Point<float> tip (centre.x + std::sin (angle) * radius * 0.78f,
+                                centre.y - std::cos (angle) * radius * 0.78f);
+        g.setColour (cBrick);
+        g.drawLine (centre.x, centre.y, tip.x, tip.y, 2.0f);
+        s.setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+    }
+
     void drawToggleButton (juce::Graphics& g, juce::ToggleButton& b, bool hover, bool down) override
     {
         auto r = b.getLocalBounds().toFloat().reduced (1.0f);
@@ -220,13 +252,13 @@ void GlideGuitarEditor::buildBlockPanel (BlockPanel& bp, int block, const std::v
     bp.rightBtn.onClick = [this, blk] { moveBlock (blk, +1); };
 
     auto wet = std::make_unique<juce::Slider>();
-    wet->setSliderStyle (juce::Slider::LinearVertical); wet->setLookAndFeel (laf); wet->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+    wet->setSliderStyle (juce::Slider::RotaryVerticalDrag); wet->setLookAndFeel (laf); wet->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
     bp.sliders.push_back (std::move (wet));
     bp.sliderLabels.push_back (std::make_unique<juce::Label> ("", "WET"));
     bp.sliderA.push_back (std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (*proc.apvts, juce::String (ids[block]) + "_wet", *bp.sliders.back()));
 
     auto out = std::make_unique<juce::Slider>();
-    out->setSliderStyle (juce::Slider::LinearVertical); out->setLookAndFeel (laf); out->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+    out->setSliderStyle (juce::Slider::RotaryVerticalDrag); out->setLookAndFeel (laf); out->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
     bp.sliders.push_back (std::move (out));
     bp.sliderLabels.push_back (std::make_unique<juce::Label> ("", "OUT"));
     bp.sliderA.push_back (std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (*proc.apvts, juce::String (ids[block]) + "_out", *bp.sliders.back()));
@@ -234,11 +266,11 @@ void GlideGuitarEditor::buildBlockPanel (BlockPanel& bp, int block, const std::v
     for (const auto& [id, label] : params)
     {
         auto s = std::make_unique<juce::Slider>();
-        s->setSliderStyle (juce::Slider::LinearVertical); s->setLookAndFeel (laf); s->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
+        s->setSliderStyle (juce::Slider::RotaryVerticalDrag); s->setLookAndFeel (laf); s->setTextBoxStyle (juce::Slider::NoTextBox, false, 0, 0);
         bp.sliders.push_back (std::move (s));
         auto l = std::make_unique<juce::Label> ("", label);
         l->setColour (juce::Label::textColourId, cTextDim);
-        l->setFont (juce::Font (juce::FontOptions (7.0f)));
+        l->setFont (juce::Font (juce::FontOptions (8.0f)));
         l->setJustificationType (juce::Justification::centred);
         bp.sliderLabels.push_back (std::move (l));
         bp.sliderA.push_back (std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (*proc.apvts, id, *bp.sliders.back()));
@@ -256,14 +288,17 @@ void GlideGuitarEditor::BlockPanel::layout (int y, int h)
     auto nav = r.removeFromTop (18); // < > for rekkefølge
     leftBtn.setBounds (nav.removeFromLeft (nav.getWidth() / 2).reduced (1));
     rightBtn.setBounds (nav.reduced (1));
-    // wet/out side om side, deretter paramustre
+    // knobs i 2-kolonners rutenett, etikett under hver
     const int n = (int) sliders.size();
-    const int colW = r.getWidth() / juce::jmax (1, n);
+    const int cols = 2, rows = (n + cols - 1) / cols;
+    const int cellW = r.getWidth() / cols, cellH = r.getHeight() / juce::jmax (1, rows);
     for (int i = 0; i < n; ++i)
     {
-        auto col = r.removeFromLeft (colW);
-        sliders[(size_t) i]->setBounds (col.removeFromTop (r.getHeight() - 14).reduced (3, 0));
-        sliderLabels[(size_t) i]->setBounds (col);
+        const int cx = (i % cols) * cellW, cy = (i / cols) * cellH;
+        auto cell = juce::Rectangle<int> (cx, cy, cellW, cellH);
+        sliderLabels[(size_t) i]->setBounds (cell.removeFromBottom (11));
+        const int side = juce::jmin (cell.getWidth(), cell.getHeight()) - 2;
+        sliders[(size_t) i]->setBounds (cell.withSizeKeepingCentre (side, side));
     }
 }
 

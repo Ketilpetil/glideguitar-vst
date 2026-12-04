@@ -268,7 +268,7 @@ void GlideGuitar::muffBlock (juce::AudioBuffer<float>& buf, int start, int n)
     const double tone = juce::jlimit (0.0, 1.0, muffTone.load());
     const double g = 1.0 + gain * 40.0;
     const double makeup = 1.0 + gain * 3.0;
-    muffNotch.setPeak (800.0, sr, -8.0, 1.0);
+    muffNotch.setPeak (800.0, sr, -14.0, 2.5); // dypere, smalere scoop — tydelig hørbar tone
     const int chs = juce::jmin (2, buf.getNumChannels());
     for (int c = 0; c < chs; ++c)
         for (int i = 0; i < n; ++i)

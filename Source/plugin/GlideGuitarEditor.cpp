@@ -169,11 +169,11 @@ GlideGuitarEditor::GlideGuitarEditor (GlideGuitarVstAudioProcessor& p)
     // blokk-paneler
     buildBlockPanel (blocks[GlideGuitar::Fuzz],    GlideGuitar::Fuzz,    { { "fuzz_drive", "DRIVE" }, { "fuzz_tilt", "TILT" } });
     buildBlockPanel (blocks[GlideGuitar::BigMuff], GlideGuitar::BigMuff, { { "muff_gain", "GAIN" }, { "muff_tone", "TONE" } });
-    buildBlockPanel (blocks[GlideGuitar::Glide],   GlideGuitar::Glide,   { { "glide_bend", "BEND st" }, { "glide_time", "TIME s" }, { "glide_detune", "DET c" } });
-    buildBlockPanel (blocks[GlideGuitar::RevRev],  GlideGuitar::RevRev,  { { "rev_len", "LEN s" }, { "rev_density", "DENS" }, { "rev_bloom", "BLOOM" } });
-    buildBlockPanel (blocks[GlideGuitar::Trem],    GlideGuitar::Trem,    { { "trem_rate", "RATE Hz" }, { "trem_depth", "DEPTH" }, { "trem_wave", "WAVE" }, { "trem_shimRate", "SHIM Hz" }, { "trem_shimDepth", "SHIM" } });
-    buildBlockPanel (blocks[GlideGuitar::Vibrato], GlideGuitar::Vibrato, { { "vib_depth", "DEPTH c" }, { "vib_rate", "RATE Hz" }, { "vib_wow", "WOW" }, { "vib_stereo", "ST" } });
-    buildBlockPanel (blocks[GlideGuitar::Width],   GlideGuitar::Width,   { { "width_haas", "HAAS ms" }, { "width_pitch", "PITCH c" }, { "width_amt", "AMT" } });
+    buildBlockPanel (blocks[GlideGuitar::Glide],   GlideGuitar::Glide,   { { "glide_bend", "BEND" }, { "glide_time", "TIME" }, { "glide_detune", "DET" } });
+    buildBlockPanel (blocks[GlideGuitar::RevRev],  GlideGuitar::RevRev,  { { "rev_len", "LEN" }, { "rev_density", "DENS" }, { "rev_bloom", "BLM" } });
+    buildBlockPanel (blocks[GlideGuitar::Trem],    GlideGuitar::Trem,    { { "trem_rate", "RATE" }, { "trem_depth", "DEP" }, { "trem_wave", "WAVE" }, { "trem_shimRate", "SDEP" }, { "trem_shimDepth", "SDEP" } });
+    buildBlockPanel (blocks[GlideGuitar::Vibrato], GlideGuitar::Vibrato, { { "vib_depth", "DEP" }, { "vib_rate", "RATE" }, { "vib_wow", "WOW" }, { "vib_stereo", "ST" } });
+    buildBlockPanel (blocks[GlideGuitar::Width],   GlideGuitar::Width,   { { "width_haas", "HAAS" }, { "width_pitch", "PITCH" }, { "width_amt", "AMT" } });
     for (auto& b : blocks)
         addAndMakeVisible (b);
 
@@ -241,7 +241,7 @@ void GlideGuitarEditor::buildBlockPanel (BlockPanel& bp, int block, const std::v
         bp.sliders.push_back (std::move (s));
         auto l = std::make_unique<juce::Label> ("", label);
         l->setColour (juce::Label::textColourId, cTextDim);
-        l->setFont (juce::Font (juce::FontOptions (8.0f)));
+        l->setFont (juce::Font (juce::FontOptions (7.5f)));
         l->setJustificationType (juce::Justification::centred);
         bp.sliderLabels.push_back (std::move (l));
         bp.sliderA.push_back (std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (*proc.apvts, id, *bp.sliders.back()));
@@ -384,8 +384,8 @@ void GlideGuitarEditor::OrderStrip::paint (juce::Graphics& g)
     static const char* names[] = { "FUZZ", "BIGMUFF", "GLIDE", "REV-REV", "TREM", "VIBRATO", "WIDTH" };
     auto r = getLocalBounds().toFloat().reduced (4.0f);
     g.setColour (cTextDim);
-    g.setFont (juce::Font (juce::FontOptions (9.0f)));
-    auto labelR = r.removeFromLeft (80.0f);
+    g.setFont (juce::Font (juce::FontOptions (8.0f)));
+    auto labelR = r.removeFromLeft (92.0f);
     g.drawText ("REKKEFØLGE", labelR, juce::Justification::centredLeft);
 
     if (proc == nullptr)

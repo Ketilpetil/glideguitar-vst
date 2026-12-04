@@ -167,13 +167,13 @@ GlideGuitarEditor::GlideGuitarEditor (GlideGuitarVstAudioProcessor& p)
     limiterA = std::make_unique<juce::AudioProcessorValueTreeState::ButtonAttachment> (*proc.apvts, "limiter", limiterBtn);
 
     // blokk-paneler
-    buildBlockPanel (blocks[GlideGuitar::Fuzz],    GlideGuitar::Fuzz,    { { "fuzz_drive", "DRIVE" }, { "fuzz_tilt", "TILT" } });
-    buildBlockPanel (blocks[GlideGuitar::BigMuff], GlideGuitar::BigMuff, { { "muff_gain", "GAIN" }, { "muff_tone", "TONE" } });
+    buildBlockPanel (blocks[GlideGuitar::Fuzz],    GlideGuitar::Fuzz,    { { "fuzz_drive", "DRV" }, { "fuzz_tilt", "TLT" } });
+    buildBlockPanel (blocks[GlideGuitar::BigMuff], GlideGuitar::BigMuff, { { "muff_gain", "GN" }, { "muff_tone", "TON" } });
     buildBlockPanel (blocks[GlideGuitar::Glide],   GlideGuitar::Glide,   { { "glide_bend", "BEND" }, { "glide_time", "TIME" }, { "glide_detune", "DET" } });
-    buildBlockPanel (blocks[GlideGuitar::RevRev],  GlideGuitar::RevRev,  { { "rev_len", "LEN" }, { "rev_density", "DENS" }, { "rev_bloom", "BLM" } });
-    buildBlockPanel (blocks[GlideGuitar::Trem],    GlideGuitar::Trem,    { { "trem_rate", "RATE" }, { "trem_depth", "DEP" }, { "trem_wave", "WAVE" }, { "trem_shimRate", "SDEP" }, { "trem_shimDepth", "SDEP" } });
-    buildBlockPanel (blocks[GlideGuitar::Vibrato], GlideGuitar::Vibrato, { { "vib_depth", "DEP" }, { "vib_rate", "RATE" }, { "vib_wow", "WOW" }, { "vib_stereo", "ST" } });
-    buildBlockPanel (blocks[GlideGuitar::Width],   GlideGuitar::Width,   { { "width_haas", "HAAS" }, { "width_pitch", "PITCH" }, { "width_amt", "AMT" } });
+    buildBlockPanel (blocks[GlideGuitar::RevRev],  GlideGuitar::RevRev,  { { "rev_len", "LEN" }, { "rev_density", "DNS" }, { "rev_bloom", "BLM" } });
+    buildBlockPanel (blocks[GlideGuitar::Trem],    GlideGuitar::Trem,    { { "trem_rate", "RAT" }, { "trem_depth", "DEP" }, { "trem_wave", "WAV" }, { "trem_shimRate", "SDP" }, { "trem_shimDepth", "SDP" } });
+    buildBlockPanel (blocks[GlideGuitar::Vibrato], GlideGuitar::Vibrato, { { "vib_depth", "DEP" }, { "vib_rate", "RAT" }, { "vib_wow", "WOW" }, { "vib_stereo", "ST" } });
+    buildBlockPanel (blocks[GlideGuitar::Width],   GlideGuitar::Width,   { { "width_haas", "HAS" }, { "width_pitch", "PIT" }, { "width_amt", "AMT" } });
     for (auto& b : blocks)
         addAndMakeVisible (b);
 
@@ -238,7 +238,7 @@ void GlideGuitarEditor::buildBlockPanel (BlockPanel& bp, int block, const std::v
         bp.sliders.push_back (std::move (s));
         auto l = std::make_unique<juce::Label> ("", label);
         l->setColour (juce::Label::textColourId, cTextDim);
-        l->setFont (juce::Font (juce::FontOptions (7.5f)));
+        l->setFont (juce::Font (juce::FontOptions (7.0f)));
         l->setJustificationType (juce::Justification::centred);
         bp.sliderLabels.push_back (std::move (l));
         bp.sliderA.push_back (std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment> (*proc.apvts, id, *bp.sliders.back()));

@@ -75,9 +75,7 @@ struct GlideGuitarLaf : juce::LookAndFeel_V4
         g.fillRoundedRectangle (r, 4.0f);
         g.setColour (cAmber);
         g.drawRoundedRectangle (r, 4.0f, 1.0f);
-        g.setColour (cText);
-        g.setFont (juce::Font (juce::FontOptions (11.0f)));
-        g.drawText (cb.getText(), r.reduced (6.0f, 0.0f), juce::Justification::centredLeft);
+        // teksten tegnes av ComboBox sin interne Label — ikke tegn den her også
     }
 
     juce::Font getLabelFont (juce::Label&) override { return juce::Font (juce::FontOptions (10.0f)); }
@@ -296,10 +294,7 @@ void GlideGuitarEditor::paint (juce::Graphics& g)
     g.setGradientFill (g2);
     g.fillAll();
 
-    // tittel med myk glød
-    g.setColour (cLovelessPink.withAlpha (0.55f));
-    g.setFont (juce::Font (juce::FontOptions (26.0f).withStyle ("Bold")));
-    g.drawText ("GLIDEGUITAR", title.getBounds().toFloat().translated (1.5f, 1.5f), juce::Justification::centredLeft);
+    // tittel-teksten tegnes kun av title-Labelen (ikke tegn den dobbelt her)
 
     // panelrammer rundt blokkene
     g.setColour (cLine.withAlpha (0.5f));

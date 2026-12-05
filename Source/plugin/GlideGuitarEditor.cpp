@@ -210,7 +210,7 @@ GlideGuitarEditor::GlideGuitarEditor (GlideGuitarVstAudioProcessor& p)
     for (auto& b : blocks)
         addAndMakeVisible (b);
 
-    setSize (1000, 660); // til slutt — ellers fyrer resized() før kontrollene finnes
+    setSize (1000, 560); // til slutt — ellers fyrer resized() før kontrollene finnes
     startTimerHz (12);
 }
 
@@ -289,19 +289,20 @@ void GlideGuitarEditor::BlockPanel::layout (int y, int h)
     auto nav = r.removeFromTop (18); // < > for rekkefølge
     leftBtn.setBounds (nav.removeFromLeft (nav.getWidth() / 2).reduced (1));
     rightBtn.setBounds (nav.reduced (1));
-    // knobs i 2-kolonners rutenett, etikett under hver
+    // knobs i 2-kolonners rutenett med FAST cellehøyde — knob rett over etikett,
+    // aldri større enn 52 px, ingen overlapp med header-radene
     const int n = (int) sliders.size();
-    const int cols = 2, rows = (n + cols - 1) / cols;
-    const int cellW = r.getWidth() / cols, cellH = r.getHeight() / juce::jmax (1, rows);
+    const int cols = 2;
+    const int cellW = r.getWidth() / cols;
+    const int cellH = 68;
     for (int i = 0; i < n; ++i)
     {
         const int cx = (i % cols) * cellW, cy = (i / cols) * cellH;
         auto cell = juce::Rectangle<int> (cx, cy, cellW, cellH);
-        sliderLabels[(size_t) i]->setBounds (cell.removeFromBottom (11));
-        // knob øverst i cellen, rett over etiketten — ikke sentrert i hele raden
-        const int side = juce::jmin (cell.getWidth(), cell.getHeight()) - 2;
+        sliderLabels[(size_t) i]->setBounds (cell.removeFromBottom (12));
+        const int side = juce::jmin (juce::jmin (cell.getWidth(), cell.getHeight()) - 4, 52);
         sliders[(size_t) i]->setBounds (juce::Rectangle<int> (cell.getX() + (cell.getWidth() - side) / 2,
-                                                              cell.getY(), side, side));
+                                                              cell.getY() + 2, side, side));
     }
 }
 
